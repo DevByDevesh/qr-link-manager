@@ -4,17 +4,82 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>QR Link Manager — Dev Studio</title>
-<link rel="stylesheet" href="/styles.css">
+<link rel="preconnect" href="https://firestore.googleapis.com">
+<link rel="dns-prefetch" href="https://firestore.googleapis.com">
+<script>
+// Inline redirect: no external files to load, so the lookup starts
+// the moment this page arrives. The slug comes from the URL path
+// (/r/<slug>) because the vercel.json rewrite does not change the
+// address bar. Scan counting fires in the background (keepalive)
+// and never blocks the redirect.
+(function () {
+  var API_KEY = "AIzaSyAlfDCkx9e1enZvsUTgFUQq_JC1kuuLv0M";
+  var PROJECT = "qr-link-manager-c5d68";
+
+  var slug = new URLSearchParams(window.location.search).get("s");
+  if (!slug) {
+    var parts = window.location.pathname.split("/").filter(function (p) { return p; });
+    if (parts.length >= 2 && parts[0] === "r") slug = decodeURIComponent(parts[1]);
+  }
+
+  function fail(title, text) {
+    document.addEventListener("DOMContentLoaded", function () {
+      document.getElementById("errBox").style.display = "flex";
+      document.getElementById("msg").textContent = title;
+      document.getElementById("sub").textContent = text;
+    });
+  }
+
+  if (!slug) { fail("Link not found", "This short link is incomplete."); return; }
+
+  var base = "https://firestore.googleapis.com/v1/projects/" + PROJECT +
+    "/databases/(default)/documents/links/" + encodeURIComponent(slug);
+
+  fetch(base + "?key=" + API_KEY).then(function (res) {
+    if (res.status === 404) { fail("Link not found", "This QR code is not active anymore."); return null; }
+    if (!res.ok) throw new Error("lookup failed");
+    return res.json();
+  }).then(function (doc) {
+    if (!doc) return;
+    var f = doc.fields || {};
+    if (f.active && f.active.booleanValue === false) {
+      fail("This link is paused", "Please try again later.");
+      return;
+    }
+    var destination = f.destination && f.destination.stringValue;
+    if (!destination || !/^https?:\/\//i.test(destination)) {
+      fail("Link not ready", "This link has no valid destination yet.");
+      return;
+    }
+    var scans = 0;
+    if (f.scans) scans = parseInt(f.scans.integerValue || f.scans.doubleValue || "0", 10) || 0;
+    fetch(base + "?key=" + API_KEY + "&updateMask.fieldPaths=scans", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ fields: { scans: { integerValue: String(scans + 1) } } }),
+      keepalive: true
+    }).catch(function () { /* ignore */ });
+
+    window.location.replace(destination);
+  }).catch(function () {
+    fail("Something went wrong", "Please check your connection and scan again.");
+  });
+})();
+</script>
+<style>
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:#fff; color:#14213d; }
+  .center-page { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; box-sizing:border-box; }
+  .center-card { text-align:center; max-width:340px; }
+  .center-card h2 { margin:0 0 8px; font-size:20px; }
+  .center-card p { color:#5b6b82; margin:0; font-size:14px; }
+</style>
 </head>
 <body>
 <div class="center-page" id="errBox" style="display:none">
   <div class="center-card">
-    <h2 id="msg" style="margin:0 0 8px"></h2>
-    <p id="sub" style="color:var(--muted); margin:0; font-size:14px"></p>
+    <h2 id="msg"></h2>
+    <p id="sub"></p>
   </div>
 </div>
-
-<script src="/firebase-config.js"></script>
-<script src="/redirect.js"></script>
 </body>
 </html>
