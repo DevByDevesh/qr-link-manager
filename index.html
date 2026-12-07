@@ -41,7 +41,6 @@
       </button>
     </div>
     <p class="hint" id="authSwitchText">New here? <a href="#" id="authSwitchLink">Create an account</a></p>
-    <p class="hint">Only signed-in users can create or change links. Scanning a QR code never needs a login.</p>
   </section>
 
   <!-- ============ APP (after login) ============ -->
@@ -54,10 +53,8 @@
         <input type="text" id="fName" required maxlength="80" placeholder="e.g. BrightSmile Dental — Google Review Card">
         <label for="fDest">Destination URL</label>
         <input type="url" id="fDest" required placeholder="https://g.page/your-business/review">
-        <p class="hint">This is where the QR code and the NFC card will send people. You can change it any time — the printed QR never changes.</p>
         <label for="fSlug">Short link name (optional)</label>
         <input type="text" id="fSlug" maxlength="24" placeholder="e.g. brightsmile" pattern="[a-z0-9\-]*">
-        <p class="hint">Letters, numbers and dashes only. Leave empty and a short code is generated for you.</p>
         <div class="row" style="margin-top:16px">
           <button class="btn-primary" type="submit" id="saveBtn">Create link</button>
           <button class="btn-ghost" type="button" id="cancelEditBtn" style="display:none">Cancel editing</button>
