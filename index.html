@@ -23,36 +23,41 @@
 
   <!-- ============ LANDING (logged out) ============ -->
   <div id="landing">
-    <section class="hero">
-      <h2>One QR code. Change the link anytime.</h2>
-      <p>Print your QR code once. When your link changes, update it from your dashboard — the printed QR keeps working.</p>
-      <a class="btn-primary hero-btn" href="#loginCard">Get started</a>
+    <section class="hero reveal">
+      <div class="hero-text">
+        <h2>One QR code.<br>Change the link anytime.</h2>
+        <p>Print it once. Update where it goes, whenever you want.</p>
+        <a class="btn-primary hero-btn" href="#loginCard">Get started</a>
+      </div>
+      <div class="hero-qr">
+        <div class="qr-card">
+          <img src="/qr-demo.svg" alt="Demo QR code">
+          <span>Scan me — I really work</span>
+        </div>
+      </div>
     </section>
 
-    <section class="card">
-      <h2>How it works</h2>
+    <section class="band reveal">
       <div class="steps">
-        <div class="step"><span>1</span><h3>Create your link</h3><p>Sign in and paste your destination — a Google review page, WhatsApp, your website or a menu.</p></div>
-        <div class="step"><span>2</span><h3>Print the QR code</h3><p>Download the print-ready QR, or write the same short link into an NFC card.</p></div>
-        <div class="step"><span>3</span><h3>Update anytime</h3><p>Change the destination whenever you want. The printed QR never changes.</p></div>
+        <div class="step"><span>1</span><p><strong>Create</strong> — paste your link</p></div>
+        <div class="step"><span>2</span><p><strong>Print</strong> — the QR, or load an NFC card</p></div>
+        <div class="step"><span>3</span><p><strong>Update</strong> — change the link anytime</p></div>
       </div>
     </section>
 
-    <section class="card">
-      <h2>Features</h2>
+    <section class="band reveal">
       <div class="features">
-        <div class="feature"><h3>Dynamic links</h3><p>One permanent short link behind every QR code and NFC card.</p></div>
-        <div class="feature"><h3>Scan counts</h3><p>See how many times each QR code has been scanned.</p></div>
-        <div class="feature"><h3>Pause anytime</h3><p>Switch a link off or on without reprinting anything.</p></div>
-        <div class="feature"><h3>Print-ready QR</h3><p>High-quality PNG download, ready for cards, stands and stickers.</p></div>
-        <div class="feature"><h3>NFC + QR together</h3><p>The same link works for tap (NFC) and scan (QR).</p></div>
-        <div class="feature"><h3>Instant opening</h3><p>Scans open your link directly — no app, no sign-up for visitors.</p></div>
+        <div class="feature"><h3>Dynamic links</h3><p>The printed QR never changes.</p></div>
+        <div class="feature"><h3>Scan counts</h3><p>Know every time it is scanned.</p></div>
+        <div class="feature"><h3>Pause anytime</h3><p>Switch any link off or on.</p></div>
+        <div class="feature"><h3>NFC + QR</h3><p>One link for tap and scan.</p></div>
       </div>
     </section>
 
-    <section class="card">
-      <h2>Popular uses</h2>
-      <p class="uses">Google review cards · WhatsApp chat · Restaurant menus · Shop websites · Instagram profiles · Payment links</p>
+    <section class="band reveal">
+      <div class="chips">
+        <span>Google reviews</span><span>WhatsApp</span><span>Menus</span><span>Websites</span><span>Instagram</span><span>Payments</span>
+      </div>
     </section>
   </div>
 
@@ -124,6 +129,21 @@
   </div>
 </div>
 
+<script>
+  (function () {
+    var els = document.querySelectorAll(".reveal");
+    if (!("IntersectionObserver" in window)) {
+      els.forEach(function (e) { e.classList.add("in"); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+      });
+    }, { threshold: 0.12 });
+    els.forEach(function (e) { io.observe(e); });
+  })();
+</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
