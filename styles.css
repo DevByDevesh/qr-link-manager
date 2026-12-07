@@ -77,6 +77,17 @@ button {
 .btn-primary:hover { background: var(--teal-dark); }
 .btn-accent { background: var(--accent); color: #fff; }
 .btn-ghost { background: #eef4f5; color: var(--teal-dark); }
+.btn-google {
+  background: #ffffff; color: #1f1f1f;
+  border: 1px solid #dadce0; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  font-weight: 600; font-size: 15px; padding: 11px 16px; cursor: pointer;
+  box-shadow: 0 1px 2px rgba(60,64,67,.3), 0 1px 3px rgba(60,64,67,.15);
+  transition: background .15s ease, box-shadow .15s ease;
+}
+.btn-google:hover { background: #f8faff; box-shadow: 0 1px 3px rgba(60,64,67,.35), 0 4px 8px rgba(60,64,67,.15); }
+.btn-google:active { background: #eef2fd; }
+.btn-google svg { flex: 0 0 auto; }
 .btn-danger { background: #fdecea; color: var(--danger); }
 button:disabled { opacity: .55; cursor: default; }
 
