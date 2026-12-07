@@ -27,6 +27,7 @@
   // ---------- Auth ----------
   auth.onAuthStateChanged(function (user) {
     $("loginCard").style.display = user ? "none" : "block";
+    $("landing").style.display = user ? "none" : "block";
     $("app").style.display = user ? "block" : "none";
     $("userBar").style.display = user ? "flex" : "none";
     if (user) {
