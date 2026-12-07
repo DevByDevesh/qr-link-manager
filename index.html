@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QR Link Manager — Dev Studio</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">DS</div>
+    <h1>QR Link Manager <small>Dev Studio — dynamic QR codes &amp; short links</small></h1>
+  </div>
+  <div class="row" id="userBar" style="display:none">
+    <span id="userEmail" style="font-size:13px; opacity:.9"></span>
+    <button class="btn-ghost" id="logoutBtn" type="button">Log out</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ LOGIN ============ -->
+  <section class="card" id="loginCard">
+    <h2>Sign in to manage your links</h2>
+    <form id="loginForm">
+      <label for="loginEmail">Email</label>
+      <input type="email" id="loginEmail" required autocomplete="username" placeholder="you@example.com">
+      <label for="loginPassword">Password</label>
+      <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="Your password">
+      <div style="margin-top:16px">
+        <button class="btn-primary" type="submit" id="loginBtn">Sign in</button>
+      </div>
+      <div class="error" id="loginError"></div>
+    </form>
+    <p class="hint">Only signed-in users can create or change links. Scanning a QR code never needs a login.</p>
+  </section>
+
+  <!-- ============ APP (after login) ============ -->
+  <div id="app" style="display:none">
+
+    <section class="card">
+      <h2 id="formTitle">Create a new QR link</h2>
+      <form id="linkForm">
+        <label for="fName">Name</label>
+        <input type="text" id="fName" required maxlength="80" placeholder="e.g. BrightSmile Dental — Google Review Card">
+        <label for="fDest">Destination URL</label>
+        <input type="url" id="fDest" required placeholder="https://g.page/your-business/review">
+        <p class="hint">This is where the QR code and the NFC card will send people. You can change it any time — the printed QR never changes.</p>
+        <label for="fSlug">Short link name (optional)</label>
+        <input type="text" id="fSlug" maxlength="24" placeholder="e.g. brightsmile" pattern="[a-z0-9\-]*">
+        <p class="hint">Letters, numbers and dashes only. Leave empty and a short code is generated for you.</p>
+        <div class="row" style="margin-top:16px">
+          <button class="btn-primary" type="submit" id="saveBtn">Create link</button>
+          <button class="btn-ghost" type="button" id="cancelEditBtn" style="display:none">Cancel editing</button>
+        </div>
+        <div class="error" id="formError"></div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Your links</h2>
+      <div id="linksWrap">
+        <p class="empty">Loading…</p>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<!-- ============ QR MODAL ============ -->
+<div class="modal-backdrop" id="qrModal">
+  <div class="modal">
+    <h3 id="qrTitle">QR Code</h3>
+    <div class="sub" id="qrSub"></div>
+    <div id="qrBox"></div>
+    <div class="row" style="justify-content:center; margin-top:14px">
+      <button class="btn-accent" id="qrDownloadBtn" type="button">Download PNG (print-ready)</button>
+      <button class="btn-ghost" id="qrCloseBtn" type="button">Close</button>
+    </div>
+    <p class="hint" style="margin-top:12px">Write this same short link into the NFC card — tap and scan will open the same destination.</p>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="firebase-config.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>

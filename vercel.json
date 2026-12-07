@@ -1,0 +1,1 @@
+{"rewrites":[{"destination":"/r.html?s=:slug","source":"/r/:slug"}]}

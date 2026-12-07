@@ -1,0 +1,30 @@
+rules_version = '2';
+
+// QR Link Manager — Firestore security rules
+// Paste these in: Firebase console -> Firestore Database -> Rules -> Publish
+//
+// - Anyone can READ a link document (a customer's phone must be able to
+//   resolve a slug when a QR code is scanned).
+// - Only a signed-in user (you, from the dashboard) can create, edit
+//   or delete links.
+// - Anyone may increase ONLY the scan counter by exactly 1
+//   (that is how scan counting works on the redirect page).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /links/{slug} {
+      allow read: if true;
+
+      allow create, delete: if request.auth != null;
+
+      allow update: if request.auth != null
+        || (
+          // public scan-count increment: only the "scans" field may
+          // change, and only by +1
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['scans'])
+          && request.resource.data.scans == resource.data.scans + 1
+        );
+    }
+  }
+}
