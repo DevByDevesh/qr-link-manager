@@ -17,7 +17,14 @@
     sub.textContent = text;
   }
 
+  // The slug normally arrives as ?s= via the vercel.json rewrite, but a
+  // rewrite does not change the address bar, so read it from the path
+  // (/r/<slug>) as well — that is what the browser actually shows.
   var slug = new URLSearchParams(window.location.search).get("s");
+  if (!slug) {
+    var parts = window.location.pathname.split("/").filter(function (p) { return p; });
+    if (parts.length >= 2 && parts[0] === "r") slug = decodeURIComponent(parts[1]);
+  }
   if (!slug) { fail("Link not found", "This short link is incomplete."); return; }
 
   var base = "https://firestore.googleapis.com/v1/projects/" + firebaseConfig.projectId +
