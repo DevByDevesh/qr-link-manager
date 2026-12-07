@@ -23,7 +23,7 @@
 
   <!-- ============ LOGIN ============ -->
   <section class="card" id="loginCard">
-    <h2>Sign in to manage your links</h2>
+    <h2 id="authTitle">Sign in to manage your links</h2>
     <form id="loginForm">
       <label for="loginEmail">Email</label>
       <input type="email" id="loginEmail" required autocomplete="username" placeholder="you@example.com">
@@ -34,6 +34,10 @@
       </div>
       <div class="error" id="loginError"></div>
     </form>
+    <div style="margin-top:14px">
+      <button class="btn-ghost" type="button" id="googleBtn" style="width:100%">Continue with Google</button>
+    </div>
+    <p class="hint" id="authSwitchText">New here? <a href="#" id="authSwitchLink">Create an account</a></p>
     <p class="hint">Only signed-in users can create or change links. Scanning a QR code never needs a login.</p>
   </section>
 

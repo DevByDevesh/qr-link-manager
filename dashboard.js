@@ -35,13 +35,55 @@
     }
   });
 
+  var authMode = "signin"; // or "signup"
+
+  function setAuthMode(mode) {
+    authMode = mode;
+    var signup = mode === "signup";
+    $("authTitle").textContent = signup ? "Create your account" : "Sign in to manage your links";
+    $("loginBtn").textContent = signup ? "Create account" : "Sign in";
+    $("loginPassword").setAttribute("autocomplete", signup ? "new-password" : "current-password");
+    $("authSwitchText").innerHTML = signup
+      ? 'Already have an account? <a href="#" id="authSwitchLink">Sign in</a>'
+      : 'New here? <a href="#" id="authSwitchLink">Create an account</a>';
+    bindAuthSwitch();
+    showError($("loginError"), "");
+  }
+
+  function bindAuthSwitch() {
+    $("authSwitchLink").addEventListener("click", function (e) {
+      e.preventDefault();
+      setAuthMode(authMode === "signin" ? "signup" : "signin");
+    });
+  }
+  bindAuthSwitch();
+
   $("loginForm").addEventListener("submit", function (e) {
     e.preventDefault();
     showError($("loginError"), "");
     $("loginBtn").disabled = true;
-    auth.signInWithEmailAndPassword($("loginEmail").value.trim(), $("loginPassword").value)
-      .catch(function (err) { showError($("loginError"), "Sign-in failed: " + err.message); })
+    var email = $("loginEmail").value.trim();
+    var password = $("loginPassword").value;
+    var action = authMode === "signup"
+      ? auth.createUserWithEmailAndPassword(email, password)
+      : auth.signInWithEmailAndPassword(email, password);
+    action
+      .catch(function (err) {
+        showError($("loginError"), (authMode === "signup" ? "Sign-up failed: " : "Sign-in failed: ") + err.message);
+      })
       .finally(function () { $("loginBtn").disabled = false; });
+  });
+
+  $("googleBtn").addEventListener("click", function () {
+    showError($("loginError"), "");
+    var provider = new firebase.auth.GoogleAuthProvider();
+    auth.signInWithPopup(provider).catch(function (err) {
+      if (err.code === "auth/popup-blocked" || err.code === "auth/cancelled-popup-request") {
+        auth.signInWithRedirect(provider);
+        return;
+      }
+      showError($("loginError"), "Google sign-in failed: " + err.message);
+    });
   });
 
   $("logoutBtn").addEventListener("click", function () { auth.signOut(); });
