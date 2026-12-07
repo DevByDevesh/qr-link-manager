@@ -1,28 +1,22 @@
 // ============================================================
-//  FIREBASE CONFIG — FILL THIS IN WITH YOUR OWN FIREBASE PROJECT
-// ============================================================
-//  1. Go to https://console.firebase.google.com
-//  2. Create a project (or open an existing one)
-//  3. Project settings (gear icon) -> General -> "Your apps"
-//     -> Web app ( </> ) -> register the app
-//  4. Copy the firebaseConfig values it shows into the fields below
-//  5. In the Firebase console, also enable:
-//       - Firestore Database  (Build -> Firestore Database -> Create)
-//       - Authentication      (Build -> Authentication -> Email/Password ON)
-//       - Create your own login user (Authentication -> Users -> Add user)
+//  FIREBASE CONFIG — QR Link Manager (Dev Studio)
+//  Project: qr-link-manager-c5d68
+//  Connected 7 Dec 2026. Firestore + Email/Password Auth are
+//  enabled in the Firebase console; security rules are in
+//  firestore.rules (already published).
+//  One step remains: create the dashboard login user in
+//  Firebase console -> Authentication -> Users -> Add user.
 // ============================================================
 
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyAlfDCkx9e1enZvsUTgFUQq_JC1kuuLv0M",
+  authDomain: "qr-link-manager-c5d68.firebaseapp.com",
+  projectId: "qr-link-manager-c5d68",
+  storageBucket: "qr-link-manager-c5d68.firebasestorage.app",
+  messagingSenderId: "579792246287",
+  appId: "1:579792246287:web:9fb37105b289e3444ff57a"
 };
 
 // The public address of this site, used to build the short links
 // that go inside the QR codes and NFC cards.
-// After deploying, set this to your real domain, e.g. "https://go.devstudio.space"
-// Leave it empty ("") to use whatever domain the site is currently opened on.
-const SITE_BASE_URL = "";
+const SITE_BASE_URL = "https://qr-link-manager-five.vercel.app";
