@@ -1,6 +1,9 @@
 // QR Link Manager — dashboard logic (Dev Studio)
 // Data lives in Firestore, collection "links", one document per slug:
-//   { name, destination, active, scans, createdAt }
+//   { name, destination, active, scans, createdAt, ownerUid, ownerEmail }
+// Privacy: every link belongs to the account that created it. The
+// dashboard only ever loads the signed-in user's own links, and the
+// Firestore rules enforce the same ownership on the server side.
 
 (function () {
   "use strict";
@@ -9,6 +12,11 @@
   var auth = firebase.auth();
   var db = firebase.firestore();
   var linksRef = db.collection("links");
+  var currentUser = null;
+
+  // Links created before ownership existed belong to the site owner's
+  // account; that account claims them automatically on sign-in.
+  var OWNER_EMAIL = "deveshkumarlahori@gmail.com";
 
   var baseUrl = (typeof SITE_BASE_URL !== "undefined" && SITE_BASE_URL)
     ? SITE_BASE_URL.replace(/\/+$/, "")
@@ -26,15 +34,32 @@
 
   // ---------- Auth ----------
   auth.onAuthStateChanged(function (user) {
+    currentUser = user || null;
     $("loginCard").style.display = user ? "none" : "block";
     $("landing").style.display = user ? "none" : "block";
     $("app").style.display = user ? "block" : "none";
     $("userBar").style.display = user ? "flex" : "none";
     if (user) {
       $("userEmail").textContent = user.email;
-      loadLinks();
+      claimLegacyLinks(user);
+      loadLinks(user);
     }
   });
+
+  // One-time migration: links created before per-user ownership have no
+  // ownerUid. Only the site owner's account adopts them; everyone else
+  // simply never sees them.
+  function claimLegacyLinks(user) {
+    if (!user || user.email !== OWNER_EMAIL) return;
+    linksRef.get().then(function (snap) {
+      snap.forEach(function (doc) {
+        if (!doc.data().ownerUid) {
+          doc.ref.update({ ownerUid: user.uid, ownerEmail: user.email })
+            .catch(function () { /* already migrated or rules updated */ });
+        }
+      });
+    }).catch(function () { /* listing is owner-only once rules are live */ });
+  }
 
   var authMode = "signin"; // or "signup"
 
@@ -137,6 +162,8 @@
         destination: dest,
         active: true,
         scans: 0,
+        ownerUid: currentUser ? currentUser.uid : "",
+        ownerEmail: currentUser ? currentUser.email : "",
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
       });
     }).then(function () {
@@ -147,16 +174,24 @@
     }).finally(function () { $("saveBtn").disabled = false; });
   });
 
-  // ---------- List ----------
-  function loadLinks() {
-    linksRef.orderBy("createdAt", "desc").onSnapshot(function (snap) {
+  // ---------- List (only the signed-in user's own links) ----------
+  function loadLinks(user) {
+    linksRef.where("ownerUid", "==", user.uid).onSnapshot(function (snap) {
+      var docs = [];
+      snap.forEach(function (doc) { docs.push(doc); });
+      docs.sort(function (a, b) {
+        var da = a.data().createdAt, db2 = b.data().createdAt;
+        var ta = da && da.toMillis ? da.toMillis() : 0;
+        var tb = db2 && db2.toMillis ? db2.toMillis() : 0;
+        return tb - ta;
+      });
       var wrap = $("linksWrap");
-      if (snap.empty) {
+      if (!docs.length) {
         wrap.innerHTML = '<p class="empty">No links yet. Create your first QR link above.</p>';
         return;
       }
       var rows = "";
-      snap.forEach(function (doc) {
+      docs.forEach(function (doc) {
         var d = doc.data(), slug = doc.id;
         rows += "<tr>" +
           "<td><strong>" + esc(d.name) + "</strong><br>" +
