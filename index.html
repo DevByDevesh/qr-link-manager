@@ -44,24 +44,48 @@
   <!-- ============ LANDING (logged out) ============ -->
   <div id="landing">
     <section class="hero reveal">
+      <div class="hero-bg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span></div>
       <div class="hero-text">
-        <h2>One QR code.<br>Change the link anytime.</h2>
-        <p>Print it once. Update where it goes, whenever you want.</p>
-        <a class="btn-primary hero-btn" href="#loginCard">Get started</a>
+        <div class="eyebrow">Dynamic QR Codes</div>
+        <h2>One QR code.<br><span class="grad">Change the link</span> anytime.</h2>
+        <p>Print it once. Update where it goes, whenever you want — the printed QR never changes.</p>
+        <a class="btn-primary hero-btn" href="#loginCard">Create your free QR</a>
+        <div class="hero-points"><span>No reprinting</span><span>Scan tracking</span><span>NFC ready</span></div>
       </div>
-      <div class="hero-qr">
-        <div class="qr-card">
-          <img src="/qr-demo.svg" alt="Demo QR code">
-          <span>Scan me — I really work</span>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="qr-card scan-wrap">
+          <img src="/qr-demo.svg" alt="">
+          <span class="scan-beam"></span>
+          <span class="qr-caption">Scan me — I really work</span>
         </div>
+        <div class="phone">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <div class="phone-url">everqr…/r/cafe-menu</div>
+            <div class="phone-dest">
+              <span class="dest dest-old">old-menu.pdf</span>
+              <span class="dest dest-new">new-menu.pdf</span>
+            </div>
+            <div class="phone-toast">Destination updated</div>
+          </div>
+        </div>
+        <div class="float-chip chip-scans">1,248 scans</div>
+        <div class="float-chip chip-live"><span class="dot"></span>Link live</div>
+      </div>
+    </section>
+
+    <section class="marquee reveal" aria-hidden="true">
+      <div class="marquee-track">
+        <span>Google Reviews</span><span>WhatsApp</span><span>Restaurant Menus</span><span>Websites</span><span>Instagram</span><span>Payments</span><span>Wi-Fi Cards</span><span>NFC Cards</span>
+        <span>Google Reviews</span><span>WhatsApp</span><span>Restaurant Menus</span><span>Websites</span><span>Instagram</span><span>Payments</span><span>Wi-Fi Cards</span><span>NFC Cards</span>
       </div>
     </section>
 
     <section class="band reveal">
       <div class="steps">
-        <div class="step"><span>1</span><p><strong>Create</strong> — paste your link</p></div>
-        <div class="step"><span>2</span><p><strong>Print</strong> — the QR, or load an NFC card</p></div>
-        <div class="step"><span>3</span><p><strong>Update</strong> — change the link anytime</p></div>
+        <div class="step"><span>1</span><div><p><strong>Create</strong></p><p>Paste any link — website, menu, review page.</p></div></div>
+        <div class="step"><span>2</span><div><p><strong>Print</strong></p><p>Put the QR on cards, tables, posters — or an NFC card.</p></div></div>
+        <div class="step"><span>3</span><div><p><strong>Update</strong></p><p>Change the link anytime. The printed QR stays the same.</p></div></div>
       </div>
     </section>
 
@@ -71,12 +95,6 @@
         <div class="feature"><h3>Scan counts</h3><p>Know every time it is scanned.</p></div>
         <div class="feature"><h3>Pause anytime</h3><p>Switch any link off or on.</p></div>
         <div class="feature"><h3>NFC + QR</h3><p>One link for tap and scan.</p></div>
-      </div>
-    </section>
-
-    <section class="band reveal">
-      <div class="chips">
-        <span>Google reviews</span><span>WhatsApp</span><span>Menus</span><span>Websites</span><span>Instagram</span><span>Payments</span>
       </div>
     </section>
 
