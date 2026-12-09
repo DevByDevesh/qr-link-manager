@@ -366,6 +366,9 @@
     Array.prototype.forEach.call(document.querySelectorAll("#dpLogos .dp-btn[data-logo]"), function (b) {
       b.classList.toggle("active", b.getAttribute("data-logo") === design.logo);
     });
+    var hasUpload = design.logo === "upload" && !!design.logoData;
+    $("dpLogoActions").style.display = hasUpload ? "flex" : "none";
+    if (hasUpload) $("dpLogoThumb").src = design.logoData;
     if ($("dpFrame").value !== design.frame) $("dpFrame").value = design.frame || "";
   }
 
@@ -432,6 +435,16 @@
       imgEl.src = reader.result;
     };
     reader.readAsDataURL(file);
+    $("dpLogoFile").value = "";
+  });
+  $("dpLogoChange").addEventListener("click", function () {
+    $("dpLogoFile").click();
+  });
+  $("dpLogoRemove").addEventListener("click", function () {
+    design.logo = "none";
+    design.logoData = "";
+    $("dpLogoFile").value = "";
+    renderQr();
   });
   $("dpFrame").addEventListener("input", function () {
     design.frame = $("dpFrame").value.trim();
