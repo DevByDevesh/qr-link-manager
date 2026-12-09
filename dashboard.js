@@ -303,6 +303,22 @@
 
   var DEFAULT_DESIGN = { color: "#14232a", style: "square", logo: "none", logoData: "", frame: "" };
   var design = JSON.parse(JSON.stringify(DEFAULT_DESIGN));
+  var savedDesignJson = null;
+
+  // Generate-first flow: Download appears only once the current design is saved.
+  function refreshGenerateState() {
+    var saved = savedDesignJson !== null && JSON.stringify(design) === savedDesignJson;
+    var gen = $("dpSaveBtn"), dl = $("qrDownloadBtn");
+    if (saved) {
+      gen.textContent = "Generated ✓";
+      gen.disabled = true;
+      dl.style.display = "";
+    } else {
+      gen.textContent = "Generate";
+      gen.disabled = false;
+      dl.style.display = "none";
+    }
+  }
 
   // Built-in centre logos, drawn at runtime so no external image is needed.
   function builtinLogo(kind) {
@@ -354,6 +370,7 @@
     if (design.frame) { fp.textContent = design.frame; fp.style.display = "block"; }
     else fp.style.display = "none";
     markDesignControls();
+    refreshGenerateState();
   }
 
   function markDesignControls() {
@@ -375,6 +392,7 @@
   function openQr(slug, name) {
     currentQrSlug = slug;
     design = JSON.parse(JSON.stringify(DEFAULT_DESIGN));
+    savedDesignJson = null;
     $("qrTitle").textContent = name || "QR Code";
     $("qrSub").textContent = shortUrl(slug);
     showError($("dpError"), "");
@@ -385,6 +403,7 @@
       var d = snap.data();
       if (d.design) {
         design = Object.assign(JSON.parse(JSON.stringify(DEFAULT_DESIGN)), d.design);
+        savedDesignJson = JSON.stringify(design);
         renderQr();
       }
     }).catch(function () { /* design is optional */ });
@@ -457,10 +476,13 @@
     if (!currentQrSlug) return;
     showError($("dpError"), "");
     $("dpSaveBtn").disabled = true;
+    $("dpSaveBtn").textContent = "Generating…";
     linksRef.doc(currentQrSlug).update({ design: design })
-      .then(function () { $("dpSaveBtn").textContent = "Saved ✓"; setTimeout(function () { $("dpSaveBtn").textContent = "Save design"; }, 1600); })
-      .catch(function (err) { showError($("dpError"), "Could not save design: " + err.message); })
-      .finally(function () { $("dpSaveBtn").disabled = false; });
+      .then(function () {
+        savedDesignJson = JSON.stringify(design);
+        refreshGenerateState();
+      })
+      .catch(function (err) { showError($("dpError"), "Could not save design: " + err.message); refreshGenerateState(); });
   });
 
   $("qrCloseBtn").addEventListener("click", function () { $("qrModal").style.display = "none"; });
