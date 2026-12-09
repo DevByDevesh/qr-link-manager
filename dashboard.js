@@ -251,23 +251,158 @@
     }
   });
 
-  // ---------- QR modal + PNG download ----------
+  // ---------- QR modal + custom designer ----------
   var currentQrSlug = null;
+  var qrStyling = null;
+
+  var DEFAULT_DESIGN = { color: "#14232a", style: "square", logo: "none", logoData: "", frame: "" };
+  var design = JSON.parse(JSON.stringify(DEFAULT_DESIGN));
+
+  // Built-in centre logos, drawn at runtime so no external image is needed.
+  function builtinLogo(kind) {
+    var conf = {
+      star:     { bg: "#ffffff", ring: "#f5a623", glyph: "★", fg: "#f5a623" },
+      whatsapp: { bg: "#25d366", ring: "#25d366", glyph: "✆", fg: "#ffffff" },
+      chat:     { bg: "#12b5a5", ring: "#12b5a5", glyph: "💬", fg: "#ffffff" },
+      heart:    { bg: "#ffffff", ring: "#e0245e", glyph: "♥", fg: "#e0245e" }
+    }[kind];
+    if (!conf) return "";
+    var c = document.createElement("canvas");
+    c.width = c.height = 200;
+    var x = c.getContext("2d");
+    x.beginPath(); x.arc(100, 100, 96, 0, Math.PI * 2);
+    x.fillStyle = conf.bg; x.fill();
+    x.lineWidth = 8; x.strokeStyle = conf.ring; x.stroke();
+    x.fillStyle = conf.fg;
+    x.font = "110px Arial, sans-serif";
+    x.textAlign = "center"; x.textBaseline = "middle";
+    x.fillText(conf.glyph, 100, 106);
+    return c.toDataURL("image/png");
+  }
+
+  function cornerType(style) {
+    return style === "dots" ? "dot" : (style === "rounded" ? "extra-rounded" : "square");
+  }
+
+  function renderQr() {
+    var box = $("qrBox");
+    box.innerHTML = "";
+    var img = "";
+    if (design.logo === "upload") img = design.logoData || "";
+    else if (design.logo && design.logo !== "none") img = builtinLogo(design.logo);
+    qrStyling = new QRCodeStyling({
+      width: 512,
+      height: 512,
+      type: "canvas",
+      data: shortUrl(currentQrSlug),
+      image: img || undefined,
+      qrOptions: { errorCorrectionLevel: "H" },
+      imageOptions: { crossOrigin: "anonymous", margin: 6, imageSize: 0.34, hideBackgroundDots: true },
+      dotsOptions: { color: design.color, type: design.style === "square" ? "square" : design.style },
+      cornersSquareOptions: { color: design.color, type: cornerType(design.style) },
+      cornersDotOptions: { color: design.color, type: design.style === "dots" ? "dot" : "square" },
+      backgroundOptions: { color: "#ffffff" }
+    });
+    qrStyling.append(box);
+    var fp = $("dpFramePreview");
+    if (design.frame) { fp.textContent = design.frame; fp.style.display = "block"; }
+    else fp.style.display = "none";
+    markDesignControls();
+  }
+
+  function markDesignControls() {
+    Array.prototype.forEach.call(document.querySelectorAll("#dpColors .swatch"), function (b) {
+      b.classList.toggle("active", b.getAttribute("data-color") === design.color);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#dpStyles .dp-btn"), function (b) {
+      b.classList.toggle("active", b.getAttribute("data-style") === design.style);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#dpLogos .dp-btn[data-logo]"), function (b) {
+      b.classList.toggle("active", b.getAttribute("data-logo") === design.logo);
+    });
+    if ($("dpFrame").value !== design.frame) $("dpFrame").value = design.frame || "";
+  }
 
   function openQr(slug, name) {
     currentQrSlug = slug;
+    design = JSON.parse(JSON.stringify(DEFAULT_DESIGN));
     $("qrTitle").textContent = name || "QR Code";
     $("qrSub").textContent = shortUrl(slug);
-    var box = $("qrBox");
-    box.innerHTML = "";
-    new QRCode(box, {
-      text: shortUrl(slug),
-      width: 512,
-      height: 512,
-      correctLevel: QRCode.CorrectLevel.M
-    });
+    showError($("dpError"), "");
     $("qrModal").style.display = "flex";
+    renderQr();
+    linksRef.doc(slug).get().then(function (snap) {
+      if (currentQrSlug !== slug || !snap.exists) return;
+      var d = snap.data();
+      if (d.design) {
+        design = Object.assign(JSON.parse(JSON.stringify(DEFAULT_DESIGN)), d.design);
+        renderQr();
+      }
+    }).catch(function () { /* design is optional */ });
   }
+
+  $("dpColors").addEventListener("click", function (e) {
+    var b = e.target.closest(".swatch");
+    if (!b) return;
+    design.color = b.getAttribute("data-color");
+    $("dpCustomColor").value = design.color;
+    renderQr();
+  });
+  $("dpCustomColor").addEventListener("input", function () {
+    design.color = $("dpCustomColor").value;
+    renderQr();
+  });
+  $("dpStyles").addEventListener("click", function (e) {
+    var b = e.target.closest(".dp-btn");
+    if (!b) return;
+    design.style = b.getAttribute("data-style");
+    renderQr();
+  });
+  $("dpLogos").addEventListener("click", function (e) {
+    var b = e.target.closest(".dp-btn[data-logo]");
+    if (!b) return;
+    design.logo = b.getAttribute("data-logo");
+    renderQr();
+  });
+  $("dpLogoFile").addEventListener("change", function () {
+    var file = $("dpLogoFile").files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var imgEl = new Image();
+      imgEl.onload = function () {
+        var c = document.createElement("canvas");
+        var size = 160;
+        c.width = c.height = size;
+        var x = c.getContext("2d");
+        x.fillStyle = "#ffffff"; x.fillRect(0, 0, size, size);
+        var scale = Math.min(size / imgEl.width, size / imgEl.height);
+        var w = imgEl.width * scale, h = imgEl.height * scale;
+        x.drawImage(imgEl, (size - w) / 2, (size - h) / 2, w, h);
+        design.logo = "upload";
+        design.logoData = c.toDataURL("image/png");
+        renderQr();
+      };
+      imgEl.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+  $("dpFrame").addEventListener("input", function () {
+    design.frame = $("dpFrame").value.trim();
+    var fp = $("dpFramePreview");
+    if (design.frame) { fp.textContent = design.frame; fp.style.display = "block"; }
+    else fp.style.display = "none";
+  });
+
+  $("dpSaveBtn").addEventListener("click", function () {
+    if (!currentQrSlug) return;
+    showError($("dpError"), "");
+    $("dpSaveBtn").disabled = true;
+    linksRef.doc(currentQrSlug).update({ design: design })
+      .then(function () { $("dpSaveBtn").textContent = "Saved ✓"; setTimeout(function () { $("dpSaveBtn").textContent = "Save design"; }, 1600); })
+      .catch(function (err) { showError($("dpError"), "Could not save design: " + err.message); })
+      .finally(function () { $("dpSaveBtn").disabled = false; });
+  });
 
   $("qrCloseBtn").addEventListener("click", function () { $("qrModal").style.display = "none"; });
   $("qrModal").addEventListener("click", function (e) {
@@ -277,17 +412,24 @@
   $("qrDownloadBtn").addEventListener("click", function () {
     var canvas = $("qrBox").querySelector("canvas");
     if (!canvas) { window.alert("QR is still rendering — try again in a second."); return; }
-    // Add a white quiet-zone border so the PNG is print-ready.
-    var pad = 32;
+    // Compose a print-ready PNG: quiet-zone border + optional frame text.
+    var pad = 40;
+    var frameH = design.frame ? 92 : 0;
     var out = document.createElement("canvas");
     out.width = canvas.width + pad * 2;
-    out.height = canvas.height + pad * 2;
+    out.height = canvas.height + pad * 2 + frameH;
     var ctx = out.getContext("2d");
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, out.width, out.height);
     ctx.drawImage(canvas, pad, pad);
+    if (design.frame) {
+      ctx.fillStyle = design.color;
+      ctx.font = "700 44px 'Segoe UI', Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(design.frame, out.width / 2, canvas.height + pad * 2 + 58);
+    }
     var a = document.createElement("a");
-    a.download = "qr-" + (currentQrSlug || "code") + ".png";
+    a.download = "everqr-" + (currentQrSlug || "code") + ".png";
     a.href = out.toDataURL("image/png");
     a.click();
   });

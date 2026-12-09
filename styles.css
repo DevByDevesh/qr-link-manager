@@ -131,6 +131,31 @@ td .shortlink { font-size: 12px; color: var(--muted); word-break: break-all; }
 .modal .sub { color: var(--muted); font-size: 13px; word-break: break-all; margin-bottom: 14px; }
 #qrBox { display: flex; justify-content: center; padding: 12px; background: #fff; }
 #qrBox img, #qrBox canvas { max-width: 100%; }
+#qrBox canvas { width: 240px !important; height: 240px !important; }
+
+/* Custom QR designer */
+.modal-wide { max-width: 430px; max-height: 92vh; overflow-y: auto; }
+.frame-preview {
+  margin: 2px auto 4px; max-width: 264px; padding: 8px 10px;
+  font-weight: 700; font-size: 15px; color: var(--teal-dark);
+  border-top: 3px solid var(--teal); text-align: center;
+}
+.design-panel { text-align: left; margin-top: 14px; border-top: 1px solid var(--border); padding-top: 12px; }
+.dp-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+.dp-label { flex: 0 0 74px; font-size: 12.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
+.dp-opts { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+.swatch {
+  width: 26px; height: 26px; border-radius: 50%; padding: 0;
+  border: 2px solid rgba(0,0,0,.12);
+}
+.swatch.active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(18,181,165,.35); }
+#dpCustomColor { width: 34px; height: 30px; border: 1px solid var(--border); border-radius: 8px; background: #fff; padding: 2px; cursor: pointer; }
+.dp-btn {
+  background: #eef4f5; color: var(--teal-dark); font-size: 12.5px; padding: 7px 12px;
+}
+.dp-btn.active { background: var(--teal); color: #fff; }
+.dp-upload { cursor: pointer; display: inline-block; border-radius: 9px; font-weight: 600; }
+#dpFrame { flex: 1; min-width: 160px; }
 
 .center-page {
   min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;

@@ -164,12 +164,54 @@
 
 <!-- ============ QR MODAL ============ -->
 <div class="modal-backdrop" id="qrModal">
-  <div class="modal">
+  <div class="modal modal-wide">
     <h3 id="qrTitle">QR Code</h3>
     <div class="sub" id="qrSub"></div>
     <div id="qrBox"></div>
+    <div id="dpFramePreview" class="frame-preview" style="display:none"></div>
+
+    <div class="design-panel">
+      <div class="dp-row">
+        <span class="dp-label">Colour</span>
+        <div class="dp-opts" id="dpColors">
+          <button type="button" class="swatch" data-color="#14232a" style="background:#14232a" aria-label="Black"></button>
+          <button type="button" class="swatch" data-color="#0b5563" style="background:#0b5563" aria-label="Teal"></button>
+          <button type="button" class="swatch" data-color="#1d3fae" style="background:#1d3fae" aria-label="Blue"></button>
+          <button type="button" class="swatch" data-color="#7a1f2b" style="background:#7a1f2b" aria-label="Maroon"></button>
+          <button type="button" class="swatch" data-color="#1c7a3d" style="background:#1c7a3d" aria-label="Green"></button>
+          <button type="button" class="swatch" data-color="#5b2ea6" style="background:#5b2ea6" aria-label="Purple"></button>
+          <input type="color" id="dpCustomColor" value="#0b5563" title="Custom colour">
+        </div>
+      </div>
+      <div class="dp-row">
+        <span class="dp-label">Style</span>
+        <div class="dp-opts" id="dpStyles">
+          <button type="button" class="dp-btn" data-style="square">Square</button>
+          <button type="button" class="dp-btn" data-style="rounded">Rounded</button>
+          <button type="button" class="dp-btn" data-style="dots">Dots</button>
+        </div>
+      </div>
+      <div class="dp-row">
+        <span class="dp-label">Logo</span>
+        <div class="dp-opts" id="dpLogos">
+          <button type="button" class="dp-btn" data-logo="none">None</button>
+          <button type="button" class="dp-btn" data-logo="star">Star</button>
+          <button type="button" class="dp-btn" data-logo="whatsapp">WhatsApp</button>
+          <button type="button" class="dp-btn" data-logo="chat">Chat</button>
+          <button type="button" class="dp-btn" data-logo="heart">Heart</button>
+          <label class="dp-btn dp-upload">Upload<input type="file" id="dpLogoFile" accept="image/*" hidden></label>
+        </div>
+      </div>
+      <div class="dp-row">
+        <span class="dp-label">Frame text</span>
+        <input type="text" id="dpFrame" maxlength="28" placeholder="e.g. Scan Me — Rate us on Google">
+      </div>
+      <div class="error" id="dpError"></div>
+    </div>
+
     <div class="row" style="justify-content:center; margin-top:14px">
       <button class="btn-accent" id="qrDownloadBtn" type="button">Download PNG (print-ready)</button>
+      <button class="btn-ghost" id="dpSaveBtn" type="button">Save design</button>
       <button class="btn-ghost" id="qrCloseBtn" type="button">Close</button>
     </div>
     <p class="hint" style="margin-top:12px">Write this same short link into the NFC card — tap and scan will open the same destination.</p>
@@ -194,7 +236,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://unpkg.com/qr-code-styling@1.6.2/lib/qr-code-styling.js"></script>
 <script src="firebase-config.js"></script>
 <script src="dashboard.js"></script>
 </body>
