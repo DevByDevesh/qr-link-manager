@@ -138,8 +138,19 @@
       <form id="linkForm">
         <label for="fName">Name</label>
         <input type="text" id="fName" required maxlength="80" placeholder="e.g. BrightSmile Dental — Google Review Card">
-        <label for="fDest">Destination URL</label>
+        <div class="type-row">
+          <button type="button" class="type-chip active" id="typeLink">Website Link</button>
+          <button type="button" class="type-chip" id="typeWa">WhatsApp</button>
+        </div>
+        <label for="fDest" id="fDestLabel">Destination URL</label>
         <input type="url" id="fDest" required placeholder="https://g.page/your-business/review">
+        <div id="waFields" style="display:none">
+          <label for="fWaNumber">WhatsApp number</label>
+          <input type="tel" id="fWaNumber" inputmode="numeric" maxlength="15" placeholder="e.g. 98765 43210">
+          <label for="fWaMsg">Ready message (optional)</label>
+          <input type="text" id="fWaMsg" maxlength="120" placeholder="e.g. Hello, I want to book an appointment">
+          <p class="hint" id="waPreview"></p>
+        </div>
         <label for="fSlug">Short link name (optional)</label>
         <input type="text" id="fSlug" maxlength="24" placeholder="e.g. brightsmile" pattern="[a-z0-9\-]*">
         <div class="row" style="margin-top:16px">

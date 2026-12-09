@@ -126,6 +126,8 @@
   function resetForm() {
     editingSlug = null;
     $("linkForm").reset();
+    setLinkType("link");
+    $("waPreview").textContent = "";
     $("fSlug").disabled = false;
     $("formTitle").textContent = "Create a new QR link";
     $("saveBtn").textContent = "Create link";
@@ -173,6 +175,49 @@
       showError($("formError"), "Could not create: " + err.message);
     }).finally(function () { $("saveBtn").disabled = false; });
   });
+
+  // ---------- QR type: Website Link / WhatsApp (number -> wa.me link) ----------
+  var linkType = "link";
+
+  function setLinkType(t) {
+    linkType = t;
+    var wa = t === "wa";
+    $("typeLink").classList.toggle("active", !wa);
+    $("typeWa").classList.toggle("active", wa);
+    $("waFields").style.display = wa ? "block" : "none";
+    $("fDestLabel").style.display = wa ? "none" : "block";
+    $("fDest").style.display = wa ? "none" : "block";
+    if (wa) buildWaLink();
+  }
+
+  function buildWaLink() {
+    if (linkType !== "wa") return;
+    var num = $("fWaNumber").value.replace(/\D/g, "");
+    if (num.length === 10) num = "91" + num;
+    if (num.length < 11) { $("waPreview").textContent = ""; $("fDest").value = ""; return; }
+    var link = "https://wa.me/" + num;
+    var msg = $("fWaMsg").value.trim();
+    if (msg) link += "?text=" + encodeURIComponent(msg);
+    $("fDest").value = link;
+    $("waPreview").textContent = "Link: " + link;
+  }
+
+  function fillFromDestination(dest) {
+    var m = /^https:\/\/wa\.me\/(\d+)(?:\?text=(.*))?$/.exec(dest || "");
+    if (m) {
+      setLinkType("wa");
+      $("fWaNumber").value = m[1];
+      $("fWaMsg").value = m[2] ? decodeURIComponent(m[2]) : "";
+      buildWaLink();
+    } else {
+      setLinkType("link");
+    }
+  }
+
+  $("typeLink").addEventListener("click", function () { setLinkType("link"); });
+  $("typeWa").addEventListener("click", function () { setLinkType("wa"); });
+  $("fWaNumber").addEventListener("input", buildWaLink);
+  $("fWaMsg").addEventListener("input", buildWaLink);
 
   // ---------- List (only the signed-in user's own links) ----------
   function loadLinks(user) {
@@ -229,6 +274,7 @@
         editingSlug = slug;
         $("fName").value = d.name || "";
         $("fDest").value = d.destination || "";
+        fillFromDestination(d.destination || "");
         $("fSlug").value = slug;
         $("fSlug").disabled = true;
         $("formTitle").textContent = "Edit link — " + slug;
