@@ -2,8 +2,8 @@
   --teal: #0b5563;
   --teal-dark: #083f49;
   --accent: #12b5a5;
-  --bg: #f4f7f8;
-  --card: #ffffff;
+  --bg: #edf3f2;
+  --card: #f8fbfa;
   --text: #14232a;
   --muted: #5d707a;
   --border: #dde7ea;
@@ -124,12 +124,12 @@ td .shortlink { font-size: 12px; color: var(--muted); word-break: break-all; }
   display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
 }
 .modal {
-  background: #fff; border-radius: 16px; max-width: 380px; width: 100%;
+  background: #f4f9f8; border-radius: 16px; max-width: 380px; width: 100%;
   padding: 24px; text-align: center;
 }
 .modal h3 { margin: 0 0 4px; font-size: 17px; }
 .modal .sub { color: var(--muted); font-size: 13px; word-break: break-all; margin-bottom: 14px; }
-#qrBox { display: flex; justify-content: center; padding: 12px; background: #fff; }
+#qrBox { display: flex; justify-content: center; padding: 12px; background: #e9f1f0; border-radius: 12px; }
 #qrBox img, #qrBox canvas { max-width: 100%; }
 #qrBox canvas { width: 240px !important; height: 240px !important; }
 
