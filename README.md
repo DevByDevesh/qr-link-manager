@@ -1,4 +1,4 @@
-# QR Link Manager — Dev Studio
+# EverQR — Dev Studio
 
 Dev Studio's own dynamic QR code system. No third-party QR website, no monthly fees.
 
